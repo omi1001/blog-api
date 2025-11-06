@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.myblog.blog_api.dto.PostDto;
 import com.myblog.blog_api.entities.Post;
+import com.myblog.blog_api.exceptions.ResourceNotFoundException;
 import com.myblog.blog_api.repositories.PostRepository;
 import com.myblog.blog_api.services.PostService;
 
@@ -39,6 +40,33 @@ public class PostServiceImpl implements PostService {
          return postDtos;
     }
 
+    @Override
+    public PostDto getPostById(long id){
+        Post post = postRepository.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("Post", "id", id));
+        return mapToDto(post);
+    }
+
+    @Override
+    public PostDto updatePost(PostDto postDto, long id){
+
+        Post post = postRepository.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("Post", "id", id));
+        post.setTitle(postDto.getTitle());
+        post.setDescription(postDto.getDescription());
+        post.setContent(postDto.getContent());
+        Post UpdatePost = postRepository.save(post);
+        return mapToDto(UpdatePost);
+    }
+
+    @Override
+    public void deletePostById(long id){
+        Post post = postRepository.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("Post", "id", id));
+                    postRepository.delete(post);
+
+    }
+
     private PostDto mapToDto(Post post){ 
         PostDto postDto = new PostDto();
         postDto.setId(post.getId());
@@ -55,4 +83,6 @@ public class PostServiceImpl implements PostService {
         post.setContent(postDto.getContent());
         return post;
     }
+
+    
 }
